@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkeryHost — Cloud & Game Server Dashboard</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0f172a;
+      --bg-card: rgba(15, 23, 42, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --accent-blue: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-purple: #a855f7;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.08), transparent 35%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(7, 11, 20, 0.8);
+      backdrop-filter: blur(12px);
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.4)); }
+      50% { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85)); }
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: pingDot 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes pingDot {
+      0% { transform: scale(0.95); opacity: 1; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 24px;
+      flex: 1;
+    }
+
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .hero-bar h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-bar p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .credit-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .credit-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .credit-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-blue);
+    }
+
+    /* Service Cards Grid */
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 36px;
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 24px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+    }
+
+    .service-card.active {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-blue);
+    }
+
+    .service-card:hover .animated-svg {
+      animation: floatBounce 1.2s ease-in-out infinite;
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    .service-card h3 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .service-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .specs {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+    }
+
+    /* Configurator & Deploy Panel */
+    .deploy-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .deploy-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-deploy {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #070b14;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-deploy:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Console Output Box */
+    .console-box {
+      background: #04070d;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #94a3b8;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .console-line {
+      margin-bottom: 6px;
+      animation: fadeSlide 0.3s ease forwards;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .text-green { color: #34d399; }
+    .text-blue { color: #38bdf8; }
+    .text-amber { color: #fbbf24; }
+
+    .success-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-family: 'Segoe UI', sans-serif;
+      font-size: 13px;
+    }
+
+    .check-path {
+      stroke-dasharray: 50;
+      stroke-dashoffset: 50;
+      animation: drawCheck 0.5s ease forwards;
+    }
+
+    @keyframes drawCheck {
+      to { stroke-dashoffset: 0; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: #64748b;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2" />
+        <polyline points="2 17 12 22 22 17" />
+        <polyline points="2 12 12 17 22 12" />
+      </svg>
+      <span>Linkery<span style="color:#38bdf8;">Host</span></span>
+    </div>
+
+    <div class="nav-right">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        All Nodes Operational
+      </div>
+      <div class="user-chip" id="userBadge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span id="userNameDisplay">Guest Workspace</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero-bar">
+      <div>
+        <h1>Cloud &amp; Game Hosting Control Panel</h1>
+        <p>Select an infrastructure template below to preview server provisioning.</p>
+      </div>
+      <div class="credit-box">
+        <div>
+          <div class="credit-label">Sandbox Quota</div>
+          <div class="credit-val" id="quotaDisplay">4 Active Slots</div>
+        </div>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="section-title">1. Choose Hosting Environment</div>
+    <div class="grid" id="serviceGrid">
+      <!-- Minecraft Hosting -->
+      <div class="service-card active" data-type="Minecraft Java/Bedrock Server" data-specs="8GB DDR5 • Ryzen 9 7950X">
+        <div class="card-header">
+          <div class="icon-box" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+            <svg class="animated-svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <span class="tag">GAME NODE</span>
+        </div>
+        <h3>Minecraft Server Host</h3>
+        <p>Instant PaperMC, Forge, or Fabric deployment with DDoS protection and automated world backups.</p>
+        <div class="specs">
+          <span>8 GB RAM</span>
+          <span>•</span>
+          <span>NVMe SSD</span>
+          <span>•</span>
+          <span>99.9% Uptime</span>
+        </div>
+      </div>
+
+      <!-- Cloud Compute / Web App -->
+      <div class="service-card" data-type="Cloud Container Instance" data-specs="4 vCPU • 16GB ECC RAM">
+        <div class="card-header">
+          <div class="icon-box">
+            <svg class="animated-svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+              <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+              <line x1="6" y1="6" x2="6.01" y2="6"/>
+              <line x1="6" y1="18" x2="6.01" y2="18"/>
+            </svg>
+          </div>
+          <span class="tag">CLOUD VPS</span>
+        </div>
+        <h3>Dedicated Cloud VPS</h3>
+        <p>Full root Linux containers for Node.js, Docker workloads, APIs, and high-traffic web applications.</p>
+        <div class="specs">
+          <span>4 vCPU</span>
+          <span>•</span>
+          <span>16 GB RAM</span>
+          <span>•</span>
+          <span>10 Gbps Port</span>
+        </div>
+      </div>
+
+      <!-- Blockchain / RPC Node -->
+      <div class="service-card" data-type="Dedicated RPC Validator Node" data-specs="8 vCPU • 2TB Enterprise NVMe">
+        <div class="card-header">
+          <div class="icon-box" style="background: rgba(168, 85, 247, 0.12); color: #a855f7;">
+            <svg class="animated-svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </div>
+          <span class="tag">INFRASTRUCTURE</span>
+        </div>
+        <h3>RPC &amp; Compute Node</h3>
+        <p>Low-latency Web3 RPC endpoints and distributed ledger indexing nodes with automated snapshot sync.</p>
+        <div class="specs">
+          <span>8 vCPU</span>
+          <span>•</span>
+          <span>2 TB NVMe</span>
+          <span>•</span>
+          <span>Low Latency</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">2. Configure &amp; Launch Instance</div>
+    <div class="deploy-panel">
+      <div>
+        <div class="form-group">
+          <label for="instanceName">Instance Hostname</label>
+          <input type="text" id="instanceName" class="form-control" value="mc-survival-node-01" />
+        </div>
+
+        <div class="form-group">
+          <label for="regionSelect">Data Center Region</label>
+          <select id="regionSelect" class="form-control">
+            <option value="ap-southeast-1">Asia Pacific (Singapore)</option>
+            <option value="us-west-1">US West (Oregon)</option>
+            <option value="eu-central-1">Europe (Frankfurt)</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-deploy" id="deployBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span>Launch Server Instance</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="console-box" id="consoleOutput">
+          <div id="logLines">
+            <div class="console-line"><span class="text-blue">[system]</span> LinkeryHost orchestrator ready.</div>
+            <div class="console-line"><span class="text-blue">[selected]</span> Minecraft Java/Bedrock Server (8GB DDR5)</div>
+            <div class="console-line">Waiting for deployment trigger...</div>
+          </div>
+
+          <div class="success-banner" id="successBanner">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline class="check-path" points="9 12 11 14 15 10"/>
+            </svg>
+            <div>
+              <strong>Instance Online!</strong> Simulated node provisioned successfully.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    LinkeryHost UI Dashboard • Interactive Frontend Simulation for Educational &amp; Portfolio Use
+  </footer>
+
+  <script>
+    const cards = document.querySelectorAll('.service-card');
+    const logLines = document.getElementById('logLines');
+    const deployBtn = document.getElementById('deployBtn');
+    const successBanner = document.getElementById('successBanner');
+    const instanceNameInput = document.getElementById('instanceName');
+    const regionSelect = document.getElementById('regionSelect');
+
+    let selectedType = 'Minecraft Java/Bedrock Server';
+    let selectedSpecs = '8GB DDR5 • Ryzen 9 7950X';
+
+    // Handle optional URL query parameter ?user=Name
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('user')) {
+      document.getElementById('userNameDisplay').textContent = params.get('user');
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selectedType = card.dataset.type;
+        selectedSpecs = card.dataset.specs;
+        successBanner.style.display = 'none';
+        logLines.innerHTML = `
+          <div class="console-line"><span class="text-blue">[system]</span> Template switched.</div>
+          <div class="console-line"><span class="text-blue">[selected]</span> ${selectedType} (${selectedSpecs})</div>
+          <div class="console-line">Ready to provision...</div>
+        `;
+      });
+    });
+
+    deployBtn.addEventListener('click', () => {
+      const hostname = instanceNameInput.value.trim() || 'node-01';
+      const region = regionSelect.value;
+
+      deployBtn.disabled = true;
+      successBanner.style.display = 'none';
+      logLines.innerHTML = `<div class="console-line"><span class="text-amber">[init]</span> Allocating container in ${region}...</div>`;
+
+      setTimeout(() => {
+        logLines.innerHTML += `<div class="console-line"><span class="text-blue">[image]</span> Pulling ${selectedType} runtime...</div>`;
+      }, 450);
+
+      setTimeout(() => {
+        logLines.innerHTML += `<div class="console-line"><span class="text-green">[online]</span> ${hostname}.linkeryhost.local is now active!</div>`;
+        successBanner.style.display = 'flex';
+        deployBtn.disabled = false;
+      }, 1050);
+    });
+  </script>
+</body>
+</html>
