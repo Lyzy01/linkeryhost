@@ -3,23 +3,14 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Serve the main dashboard on the home route
 app.get('/', (req, res) => {
-  res.send(`
-    <body style="background:#0f172a;color:#f8fafc;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;">
-      <div style="text-align:center;">
-        <h2>LinkeryHost School Project</h2>
-        <p>Visit <a href="/redeem/linkeryhundred$=true" style="color:#38bdf8;">/redeem/linkeryhundred$=true</a> to view the mockup.</p>
-      </div>
-    </body>
-  `);
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.get('/redeem/:code', (req, res) => {
-  if (req.params.code === 'linkeryhundred$=true') {
-    res.sendFile(path.join(__dirname, 'redeem.html'));
-  } else {
-    res.status(404).send('<h1>404 - Invalid Mockup Link</h1>');
-  }
+// Serve the dashboard for any /redeem/... path
+app.get('/redeem/*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.listen(PORT, () => {
