@@ -8,8 +8,8 @@
     :root {
       --bg-base: #050811;
       --bg-surface: #0b1120;
-      --bg-card: rgba(11, 17, 32, 0.72);
-      --bg-card-hover: rgba(17, 26, 48, 0.86);
+      --bg-card: rgba(11, 17, 32, 0.74);
+      --bg-card-hover: rgba(17, 26, 48, 0.88);
       --border-subtle: rgba(148, 163, 184, 0.16);
       --accent-blue: #38bdf8;
       --accent-emerald: #10b981;
@@ -59,11 +59,10 @@
     }
 
     .bg-gif-layer.active {
-      opacity: 0.42;
+      opacity: 0.45;
       transform: scale(1);
     }
 
-    /* Readability Scrim & Ambient Glow Over Background GIF */
     .bg-scrim {
       position: fixed;
       inset: 0;
@@ -72,10 +71,9 @@
       background:
         radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 42%),
         radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.1), transparent 40%),
-        linear-gradient(180deg, rgba(5, 8, 17, 0.72) 0%, rgba(5, 8, 17, 0.84) 55%, rgba(5, 8, 17, 0.94) 100%);
+        linear-gradient(180deg, rgba(5, 8, 17, 0.70) 0%, rgba(5, 8, 17, 0.82) 55%, rgba(5, 8, 17, 0.94) 100%);
     }
 
-    /* Top Navigation */
     header {
       border-bottom: 1px solid var(--border-subtle);
       background: rgba(5, 8, 17, 0.78);
@@ -160,7 +158,6 @@
       color: var(--text-secondary);
     }
 
-    /* Main Container */
     main {
       max-width: 1200px;
       width: 100%;
@@ -201,14 +198,17 @@
       border: 1px solid var(--border-subtle);
       font-size: 12px;
       color: var(--text-secondary);
+      max-width: 420px;
     }
 
     .active-theme-pill code {
       color: var(--accent-blue);
       font-family: ui-monospace, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Telemetry Strip */
     .telemetry-strip {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -268,7 +268,6 @@
       color: var(--text-secondary);
     }
 
-    /* Hosting Cards */
     .hosting-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
@@ -376,7 +375,6 @@
       border-radius: 6px;
     }
 
-    /* Provisioning & Terminal Grid */
     .workspace-grid {
       display: grid;
       grid-template-columns: 1.15fr 1fr;
@@ -441,6 +439,11 @@
       font-weight: 500;
     }
 
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+
     .input-ctrl {
       width: 100%;
       padding: 11px 14px;
@@ -456,6 +459,23 @@
       outline: none;
       border-color: var(--accent-blue);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .btn-secondary {
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.24);
     }
 
     .pin-container {
@@ -623,7 +643,6 @@
       color: #a7f3d0;
     }
 
-    /* Active Nodes Table */
     .nodes-table-wrap {
       background: var(--bg-card);
       backdrop-filter: blur(14px);
@@ -728,11 +747,11 @@
     <div class="dashboard-header">
       <div>
         <h1>Infrastructure &amp; Node Control Panel</h1>
-        <p>Click any hosting card to smoothly switch the live background GIF and environment profile.</p>
+        <p>Click any hosting card or paste a GIF link below to smoothly play it in the background.</p>
       </div>
       <div class="active-theme-pill">
-        <span>Active Backdrop:</span>
-        <code id="activeGifLabel">minecraft.gif</code>
+        <span>Active GIF:</span>
+        <code id="activeGifLabel">None set</code>
       </div>
     </div>
 
@@ -783,19 +802,18 @@
       </div>
     </div>
 
-    <!-- Step 1: Hosting Stack Selection -->
+    <!-- Step 1: Hosting Stack Selection (Replace data-gif="..." with your GIF URLs) -->
     <div class="section-header">
       <span class="section-title">1. Select Hosting Architecture</span>
     </div>
 
     <div class="hosting-grid" id="hostingGrid">
-      <!-- Minecraft Host -->
       <div
         class="env-card selected"
         data-stack="Minecraft PaperMC 1.21"
         data-cores="4"
         data-specs="8GB DDR5 • Ryzen 9"
-        data-gif="minecraft.gif"
+        data-gif="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExajQ5eW82bXdwZnJ6c2wyZm1vN29hb2twbTljZ28ydG1kM21mMjdqeSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/uXC4kxS36CO8SRXfFP/giphy.gif"
       >
         <div>
           <div class="env-top">
@@ -818,13 +836,12 @@
         </div>
       </div>
 
-      <!-- Crypto / Blockchain RPC Host -->
       <div
         class="env-card"
         data-stack="Blockchain Validator & RPC Node"
         data-cores="8"
         data-specs="32GB ECC • 2TB NVMe"
-        data-gif="crypto.gif"
+        data-gif=""
       >
         <div>
           <div class="env-top">
@@ -846,13 +863,12 @@
         </div>
       </div>
 
-      <!-- Cloud VPS Compute -->
       <div
         class="env-card"
         data-stack="Ubuntu 24.04 LTS Cloud VPS"
         data-cores="4"
         data-specs="16GB RAM • Docker Ready"
-        data-gif="vps.gif"
+        data-gif="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHZscGJlNDh3NDdleDMzaTl1cXl5aGZwZG9nNzdoeTR3anh6c3pkdSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/7FrOU9tPbgAZtxV5mb/giphy.gif"
       >
         <div>
           <div class="env-top">
@@ -873,13 +889,12 @@
         </div>
       </div>
 
-      <!-- Bot & Worker Hosting -->
       <div
         class="env-card"
         data-stack="24/7 Discord & Webhook Worker"
         data-cores="2"
         data-specs="4GB RAM • Zero-Downtime"
-        data-gif="worker.gif"
+        data-gif="https://giphy.com/gifs/jerology-rain-russia-abkhazia-5xtDarJvx2t4NVEX9te"
       >
         <div>
           <div class="env-top">
@@ -902,15 +917,31 @@
       </div>
     </div>
 
-    <!-- Step 2: Sandbox Provisioning & Access Verification -->
+    <!-- Step 2: Sandbox Provisioning & GIF Link Input -->
     <div class="section-header">
-      <span class="section-title">2. Instance Configuration &amp; Sandbox Deployment</span>
+      <span class="section-title">2. Instance Configuration &amp; Background GIF Link</span>
     </div>
 
     <div class="workspace-grid">
       <div class="panel-box">
         <h2>Provision New Instance</h2>
-        <p class="panel-sub">Enter your sandbox deployment PIN and cluster token to authorize container creation.</p>
+        <p class="panel-sub">Set a background GIF link for the selected card or test a sandbox deployment.</p>
+
+        <div class="field-group">
+          <label for="gifUrlInput">
+            <span>Background GIF Link (for Selected Hosting)</span>
+            <span class="hint-tag">Direct .gif URL</span>
+          </label>
+          <div class="input-with-btn">
+            <input
+              type="url"
+              id="gifUrlInput"
+              class="input-ctrl"
+              placeholder="https://example.com/your-animation.gif"
+            />
+            <button type="button" class="btn-secondary" id="applyGifBtn">Play GIF</button>
+          </div>
+        </div>
 
         <div class="field-row">
           <div class="field-group" style="margin-bottom:0;">
@@ -973,7 +1004,7 @@
           <div class="terminal-logs" id="terminalLogs">
             <div class="log-entry"><span class="c-blue">[ready]</span> LinkeryHost Daemon v4.2 initialized.</div>
             <div class="log-entry"><span class="c-blue">[stack]</span> Selected: Minecraft PaperMC 1.21 (8GB DDR5 • Ryzen 9)</div>
-            <div class="log-entry">Awaiting sandbox PIN and cluster token...</div>
+            <div class="log-entry">Paste a GIF link and click <strong>Play GIF</strong> or click a hosting card.</div>
           </div>
         </div>
 
@@ -1034,6 +1065,8 @@
     const tokenInput = document.getElementById('tokenInput');
     const hostInput = document.getElementById('hostInput');
     const regionInput = document.getElementById('regionInput');
+    const gifUrlInput = document.getElementById('gifUrlInput');
+    const applyGifBtn = document.getElementById('applyGifBtn');
     const provisionBtn = document.getElementById('provisionBtn');
     const terminalLogs = document.getElementById('terminalLogs');
     const verifiedToast = document.getElementById('verifiedToast');
@@ -1053,29 +1086,49 @@
     let totalNodes = 2;
     let totalCores = 12;
 
-    // Crossfade between two background layers so GIF transitions are smooth without flicker
-    function setBackgroundGif(gifPath) {
-      if (!gifPath) return;
-      activeGifLabel.textContent = gifPath;
+    // Smooth crossfade to a new GIF URL
+    function playBackgroundGif(gifUrl) {
+      const cleanUrl = (gifUrl || '').trim();
+      if (!cleanUrl) {
+        activeGifLabel.textContent = 'None set';
+        frontLayer.classList.remove('active');
+        backLayer.classList.remove('active');
+        return;
+      }
 
-      backLayer.style.backgroundImage = `url("${gifPath}")`;
-      // Force reflow before activating transition
-      void backLayer.offsetWidth;
+      activeGifLabel.textContent = cleanUrl;
 
-      backLayer.classList.add('active');
-      frontLayer.classList.remove('active');
+      // Preload GIF so animation starts smoothly on transition
+      const preloader = new Image();
+      preloader.onload = () => {
+        backLayer.style.backgroundImage = `url("${cleanUrl.replace(/"/g, '%22')}")`;
+        void backLayer.offsetWidth;
+        backLayer.classList.add('active');
+        frontLayer.classList.remove('active');
 
-      // Swap layer references
-      const temp = frontLayer;
-      frontLayer = backLayer;
-      backLayer = temp;
+        const temp = frontLayer;
+        frontLayer = backLayer;
+        backLayer = temp;
+      };
+      preloader.onerror = () => {
+        terminalLogs.innerHTML += `<div class="log-entry"><span class="c-red">[warn]</span> Could not load GIF link: ${cleanUrl}</div>`;
+      };
+      preloader.src = cleanUrl;
     }
 
-    // Initialize initial background GIF from first selected card
-    const initialSelected = document.querySelector('.env-card.selected');
-    if (initialSelected) {
-      setBackgroundGif(initialSelected.dataset.gif);
-    }
+    // Apply GIF URL from input to currently selected card and play it
+    applyGifBtn.addEventListener('click', () => {
+      const url = gifUrlInput.value.trim();
+      const selectedCard = document.querySelector('.env-card.selected');
+      if (selectedCard) {
+        selectedCard.dataset.gif = url;
+      }
+      playBackgroundGif(url);
+      terminalLogs.innerHTML = `
+        <div class="log-entry"><span class="c-blue">[media]</span> Updated GIF link for <strong>${currentStack}</strong></div>
+        <div class="log-entry"><span class="c-green">[play]</span> Crossfading background animation...</div>
+      `;
+    });
 
     // Optional query parameter ?user=Name
     const urlParams = new URLSearchParams(window.location.search);
@@ -1083,7 +1136,7 @@
       document.getElementById('workspaceUser').textContent = urlParams.get('user');
     }
 
-    // Hosting card click -> smooth GIF background crossfade + update console
+    // Hosting card selection -> smoothly play that card's assigned GIF link
     envCards.forEach(card => {
       card.addEventListener('click', () => {
         envCards.forEach(c => c.classList.remove('selected'));
@@ -1091,14 +1144,15 @@
 
         currentStack = card.dataset.stack;
         currentCores = parseInt(card.dataset.cores, 10);
-        const gifFile = card.dataset.gif;
+        const cardGif = card.dataset.gif || '';
 
-        setBackgroundGif(gifFile);
+        gifUrlInput.value = cardGif;
+        playBackgroundGif(cardGif);
         verifiedToast.style.display = 'none';
 
         terminalLogs.innerHTML = `
           <div class="log-entry"><span class="c-blue">[stack]</span> Switched architecture to <strong>${currentStack}</strong></div>
-          <div class="log-entry"><span class="c-blue">[media]</span> Crossfaded backdrop to <strong>${gifFile}</strong></div>
+          <div class="log-entry"><span class="c-blue">[media]</span> ${cardGif ? `Playing GIF: ${cardGif}` : 'No GIF link assigned yet for this card.'}</div>
           <div class="log-entry">Ready for authorization...</div>
         `;
       });
