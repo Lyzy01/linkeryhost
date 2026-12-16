@@ -3,50 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkeryHost — Cloud & Game Server Dashboard</title>
+  <title>LinkeryHost — Enterprise Cloud & Game Server Infrastructure</title>
   <style>
     :root {
-      --bg-base: #070b14;
-      --bg-surface: #0f172a;
-      --bg-card: rgba(15, 23, 42, 0.85);
+      --bg-base: #050811;
+      --bg-surface: #0b1120;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-card-hover: rgba(20, 30, 52, 0.92);
       --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(56, 189, 248, 0.45);
       --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
       --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
       --accent-purple: #a855f7;
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
+      --text-muted: #64748b;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
     body {
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
-        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.08), transparent 35%);
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.09), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.08), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06), transparent 42%);
       color: var(--text-primary);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
-    /* Top Navigation Bar */
+    /* Top Navigation */
     header {
       border-bottom: 1px solid var(--border-subtle);
-      background: rgba(7, 11, 20, 0.8);
-      backdrop-filter: blur(12px);
-      padding: 16px 32px;
+      background: rgba(5, 8, 17, 0.85);
+      backdrop-filter: blur(16px);
+      padding: 14px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 50;
     }
 
     .brand {
@@ -58,49 +65,57 @@
       letter-spacing: -0.02em;
     }
 
-    .brand-icon {
-      animation: pulseGlow 3s ease-in-out infinite;
+    .brand-logo {
+      animation: logoFloat 4s ease-in-out infinite;
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.4)); }
-      50% { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85)); }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.4)); }
+      50% { transform: translateY(-2px); filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.85)); }
     }
 
-    .nav-right {
+    .nav-controls {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
       color: #6ee7b7;
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
     }
 
-    .status-dot {
+    .pulse-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--accent-emerald);
-      animation: pingDot 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+      position: relative;
     }
 
-    @keyframes pingDot {
-      0% { transform: scale(0.95); opacity: 1; }
-      70% { transform: scale(1.6); opacity: 0; }
-      100% { transform: scale(0.95); opacity: 0; }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-emerald);
+      animation: rippleRing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
 
-    .user-chip {
+    @keyframes rippleRing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    .workspace-badge {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -112,205 +127,328 @@
       color: var(--text-secondary);
     }
 
-    /* Main Container */
+    /* Main Layout */
     main {
-      max-width: 1120px;
+      max-width: 1200px;
       width: 100%;
       margin: 0 auto;
-      padding: 36px 24px;
+      padding: 32px 24px 48px;
       flex: 1;
     }
 
-    .hero-bar {
+    /* Dashboard Header & Telemetry Bar */
+    .dashboard-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .dashboard-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .dashboard-header p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 16px;
       margin-bottom: 32px;
     }
 
-    .hero-bar h1 {
-      font-size: 28px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .hero-bar p {
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
-
-    .credit-box {
+    .metric-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px 18px;
+      border-radius: 16px;
+      padding: 18px 20px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      justify-content: space-between;
     }
 
-    .credit-label {
+    .metric-info span {
+      display: block;
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--text-secondary);
+      margin-bottom: 4px;
     }
 
-    .credit-val {
-      font-size: 20px;
+    .metric-info strong {
+      font-size: 22px;
       font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .metric-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(56, 189, 248, 0.1);
       color: var(--accent-blue);
     }
 
-    /* Service Cards Grid */
-    .section-title {
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-secondary);
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 16px;
     }
 
-    .grid {
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    /* Hosting Environment Cards */
+    .hosting-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 20px;
       margin-bottom: 36px;
     }
 
-    .service-card {
+    .env-card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 20px;
       padding: 24px;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
       cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
       position: relative;
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .service-card:hover {
+    .env-card:hover {
       transform: translateY(-4px);
-      border-color: rgba(56, 189, 248, 0.45);
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 20px 35px -15px rgba(0, 0, 0, 0.65);
     }
 
-    .service-card.active {
+    .env-card.selected {
       border-color: var(--accent-blue);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+      background: var(--bg-card-hover);
     }
 
-    .card-header {
+    .env-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       margin-bottom: 18px;
     }
 
-    .icon-box {
-      width: 48px;
-      height: 48px;
+    .env-icon {
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(56, 189, 248, 0.12);
-      color: var(--accent-blue);
     }
 
-    .service-card:hover .animated-svg {
-      animation: floatBounce 1.2s ease-in-out infinite;
+    .env-card:hover .svg-anim-float {
+      animation: iconBob 1.3s ease-in-out infinite;
     }
 
-    @keyframes floatBounce {
+    .env-card:hover .svg-anim-spin {
+      animation: iconSpinSlow 6s linear infinite;
+    }
+
+    @keyframes iconBob {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-4px); }
     }
 
-    .tag {
+    @keyframes iconSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .env-badge {
       font-size: 11px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       color: var(--text-secondary);
+      letter-spacing: 0.04em;
     }
 
-    .service-card h3 {
+    .env-card h3 {
       font-size: 18px;
-      margin-bottom: 6px;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
 
-    .service-card p {
-      font-size: 13px;
+    .env-card p {
+      font-size: 13.5px;
       color: var(--text-secondary);
-      line-height: 1.5;
-      margin-bottom: 18px;
+      line-height: 1.55;
+      margin-bottom: 20px;
     }
 
-    .specs {
+    .env-specs {
       display: flex;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
       font-size: 12px;
       color: #cbd5e1;
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 14px;
     }
 
-    /* Configurator & Deploy Panel */
-    .deploy-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 28px;
+    .spec-pill {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Provisioning & Sandbox Passkey Gate */
+    .workspace-grid {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 28px;
-      align-items: center;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      margin-bottom: 36px;
     }
 
-    @media (max-width: 768px) {
-      .deploy-panel {
+    @media (max-width: 860px) {
+      .workspace-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .form-group {
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 26px;
+    }
+
+    .panel-box h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .panel-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
       margin-bottom: 16px;
     }
 
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      font-weight: 600;
+    @media (max-width: 540px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .form-control {
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .hint-tag {
+      color: var(--accent-blue);
+      font-family: ui-monospace, monospace;
+      font-weight: 500;
+    }
+
+    .input-ctrl {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-subtle);
       background: var(--bg-base);
       color: var(--text-primary);
       font-size: 14px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .form-control:focus {
+    .input-ctrl:focus {
       outline: none;
       border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
-    .btn-deploy {
+    /* 6-Digit PIN Boxes */
+    .pin-container {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pin-digit {
+      width: 100%;
+      height: 46px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .pin-digit:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+
+    .shake-anim {
+      animation: shakeRow 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes shakeRow {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-5px); }
+      40%, 60% { transform: translateX(5px); }
+    }
+
+    .btn-primary {
       width: 100%;
       padding: 14px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #070b14;
+      color: #050811;
       font-weight: 700;
       font-size: 15px;
       cursor: pointer;
@@ -321,70 +459,171 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn-deploy:hover {
+    .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 24px -6px rgba(56, 189, 248, 0.5);
     }
 
-    /* Console Output Box */
-    .console-box {
-      background: #04070d;
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Terminal & Animated Verification Result */
+    .terminal-card {
+      background: #03050a;
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 18px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: #94a3b8;
-      min-height: 190px;
+      border-radius: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      height: 100%;
+      min-height: 290px;
     }
 
-    .console-line {
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 14px;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .terminal-logs {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .log-entry {
       margin-bottom: 6px;
-      animation: fadeSlide 0.3s ease forwards;
+      animation: logFade 0.25s ease forwards;
     }
 
-    @keyframes fadeSlide {
+    @keyframes logFade {
       from { opacity: 0; transform: translateX(-6px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
-    .text-green { color: #34d399; }
-    .text-blue { color: #38bdf8; }
-    .text-amber { color: #fbbf24; }
+    .c-blue { color: #38bdf8; }
+    .c-green { color: #34d399; }
+    .c-amber { color: #fbbf24; }
+    .c-red { color: #f87171; }
 
-    .success-banner {
+    /* Animated Success Card inside Terminal */
+    .verified-toast {
       display: none;
-      align-items: center;
-      gap: 10px;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-top: 12px;
-      font-family: 'Segoe UI', sans-serif;
-      font-size: 13px;
+      align-items: center;
+      gap: 14px;
+      animation: popScale 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    .check-path {
-      stroke-dasharray: 50;
-      stroke-dashoffset: 50;
-      animation: drawCheck 0.5s ease forwards;
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
     }
 
-    @keyframes drawCheck {
+    .check-circle-anim {
+      stroke-dasharray: 66;
+      stroke-dashoffset: 66;
+      animation: strokeDraw 0.6s ease forwards;
+    }
+
+    .check-tick-anim {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      animation: strokeDraw 0.4s ease 0.35s forwards;
+    }
+
+    @keyframes strokeDraw {
       to { stroke-dashoffset: 0; }
+    }
+
+    .verified-toast h4 {
+      font-size: 14px;
+      color: #6ee7b7;
+      margin-bottom: 2px;
+    }
+
+    .verified-toast p {
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+
+    /* Active Nodes Table */
+    .nodes-table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 14px 20px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-running {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     footer {
       text-align: center;
       padding: 20px;
       font-size: 12px;
-      color: #64748b;
+      color: var(--text-muted);
       border-top: 1px solid var(--border-subtle);
     }
 
@@ -401,7 +640,7 @@
 
   <header>
     <div class="brand">
-      <svg class="brand-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="brand-logo" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="12 2 2 7 12 12 22 7 12 2" />
         <polyline points="2 17 12 22 22 17" />
         <polyline points="2 12 12 17 22 12" />
@@ -409,212 +648,418 @@
       <span>Linkery<span style="color:#38bdf8;">Host</span></span>
     </div>
 
-    <div class="nav-right">
+    <div class="nav-controls">
       <div class="status-pill">
-        <span class="status-dot"></span>
-        All Nodes Operational
+        <span class="pulse-dot"></span>
+        Global Cluster Healthy
       </div>
-      <div class="user-chip" id="userBadge">
+      <div class="workspace-badge">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
         </svg>
-        <span id="userNameDisplay">Guest Workspace</span>
+        <span id="workspaceUser">Developer Sandbox</span>
       </div>
     </div>
   </header>
 
   <main>
-    <div class="hero-bar">
+    <div class="dashboard-header">
       <div>
-        <h1>Cloud &amp; Game Hosting Control Panel</h1>
-        <p>Select an infrastructure template below to preview server provisioning.</p>
+        <h1>Infrastructure &amp; Node Control Panel</h1>
+        <p>Select a hosting stack, configure your sandbox access key, and provision virtual instances.</p>
       </div>
-      <div class="credit-box">
+    </div>
+
+    <!-- Telemetry Summary Strip -->
+    <div class="telemetry-strip">
+      <div class="metric-card">
+        <div class="metric-info">
+          <span>Active Containers</span>
+          <strong id="activeNodeCount">2 Nodes</strong>
+        </div>
+        <div class="metric-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="8" rx="2"/>
+            <rect x="2" y="14" width="20" height="8" rx="2"/>
+            <line x1="6" y1="6" x2="6.01" y2="6"/>
+            <line x1="6" y1="18" x2="6.01" y2="18"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-info">
+          <span>Allocated vCPU</span>
+          <strong id="vcpuCount">12 Cores</strong>
+        </div>
+        <div class="metric-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <line x1="9" y1="1" x2="9" y2="4"/>
+            <line x1="15" y1="1" x2="15" y2="4"/>
+            <line x1="9" y1="20" x2="9" y2="23"/>
+            <line x1="15" y1="20" x2="15" y2="23"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-info">
+          <span>Network Latency</span>
+          <strong>14 ms</strong>
+        </div>
+        <div class="metric-icon" style="background: rgba(168, 85, 247, 0.12); color: #a855f7;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Hosting Stack Selection -->
+    <div class="section-header">
+      <span class="section-title">1. Select Hosting Architecture</span>
+    </div>
+
+    <div class="hosting-grid" id="hostingGrid">
+      <!-- Minecraft Host -->
+      <div class="env-card selected" data-stack="Minecraft PaperMC 1.21" data-cores="4" data-specs="8GB DDR5 • Ryzen 9">
         <div>
-          <div class="credit-label">Sandbox Quota</div>
-          <div class="credit-val" id="quotaDisplay">4 Active Slots</div>
+          <div class="env-top">
+            <div class="env-icon" style="background: rgba(16, 185, 129, 0.14); color: #10b981;">
+              <svg class="svg-anim-float" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+            </div>
+            <span class="env-badge">GAME SERVER</span>
+          </div>
+          <h3>Minecraft Dedicated Host</h3>
+          <p>High-tickrate PaperMC, Purpur, Forge, and Fabric instances with automated off-site world snapshots.</p>
         </div>
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-          <line x1="8" y1="21" x2="16" y2="21"/>
-          <line x1="12" y1="17" x2="12" y2="21"/>
-        </svg>
+        <div class="env-specs">
+          <span class="spec-pill">8 GB DDR5</span>
+          <span class="spec-pill">NVMe RAID-10</span>
+          <span class="spec-pill">DDoS Shield</span>
+        </div>
+      </div>
+
+      <!-- Crypto / Blockchain RPC Host -->
+      <div class="env-card" data-stack="Blockchain Validator & RPC Node" data-cores="8" data-specs="32GB ECC • 2TB NVMe">
+        <div>
+          <div class="env-top">
+            <div class="env-icon" style="background: rgba(168, 85, 247, 0.14); color: #a855f7;">
+              <svg class="svg-anim-spin" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </div>
+            <span class="env-badge">WEB3 &amp; RPC</span>
+          </div>
+          <h3>Crypto &amp; RPC Node Host</h3>
+          <p>Dedicated full-node indexing and low-latency JSON-RPC / WebSocket endpoints with pre-synced snapshots.</p>
+        </div>
+        <div class="env-specs">
+          <span class="spec-pill">32 GB ECC</span>
+          <span class="spec-pill">2 TB NVMe</span>
+          <span class="spec-pill">10 Gbps Uplink</span>
+        </div>
+      </div>
+
+      <!-- Cloud VPS Compute -->
+      <div class="env-card" data-stack="Ubuntu 24.04 LTS Cloud VPS" data-cores="4" data-specs="16GB RAM • Docker Ready">
+        <div>
+          <div class="env-top">
+            <div class="env-icon" style="background: rgba(56, 189, 248, 0.14); color: #38bdf8;">
+              <svg class="svg-anim-float" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+              </svg>
+            </div>
+            <span class="env-badge">CLOUD VPS</span>
+          </div>
+          <h3>Full-Root Cloud VPS</h3>
+          <p>Isolated KVM virtual machines pre-configured for Node.js, Python APIs, Docker Compose, and databases.</p>
+        </div>
+        <div class="env-specs">
+          <span class="spec-pill">4 vCPU</span>
+          <span class="spec-pill">16 GB RAM</span>
+          <span class="spec-pill">Dedicated IPv4</span>
+        </div>
+      </div>
+
+      <!-- Bot & Worker Hosting -->
+      <div class="env-card" data-stack="24/7 Discord & Webhook Worker" data-cores="2" data-specs="4GB RAM • Zero-Downtime">
+        <div>
+          <div class="env-top">
+            <div class="env-icon" style="background: rgba(245, 158, 11, 0.14); color: #f59e0b;">
+              <svg class="svg-anim-float" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 17 10 11 4 5"/>
+                <line x1="12" y1="19" x2="20" y2="19"/>
+              </svg>
+            </div>
+            <span class="env-badge">APP WORKER</span>
+          </div>
+          <h3>Bot &amp; Microservice Host</h3>
+          <p>Always-on container runtime with GitHub auto-deploy hooks for Discord bots, scrapers, and cron jobs.</p>
+        </div>
+        <div class="env-specs">
+          <span class="spec-pill">2 vCPU</span>
+          <span class="spec-pill">4 GB RAM</span>
+          <span class="spec-pill">Git Auto-Sync</span>
+        </div>
       </div>
     </div>
 
-    <div class="section-title">1. Choose Hosting Environment</div>
-    <div class="grid" id="serviceGrid">
-      <!-- Minecraft Hosting -->
-      <div class="service-card active" data-type="Minecraft Java/Bedrock Server" data-specs="8GB DDR5 • Ryzen 9 7950X">
-        <div class="card-header">
-          <div class="icon-box" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
-            <svg class="animated-svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-              <line x1="12" y1="22.08" x2="12" y2="12"/>
-            </svg>
-          </div>
-          <span class="tag">GAME NODE</span>
-        </div>
-        <h3>Minecraft Server Host</h3>
-        <p>Instant PaperMC, Forge, or Fabric deployment with DDoS protection and automated world backups.</p>
-        <div class="specs">
-          <span>8 GB RAM</span>
-          <span>•</span>
-          <span>NVMe SSD</span>
-          <span>•</span>
-          <span>99.9% Uptime</span>
-        </div>
-      </div>
-
-      <!-- Cloud Compute / Web App -->
-      <div class="service-card" data-type="Cloud Container Instance" data-specs="4 vCPU • 16GB ECC RAM">
-        <div class="card-header">
-          <div class="icon-box">
-            <svg class="animated-svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
-              <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
-              <line x1="6" y1="6" x2="6.01" y2="6"/>
-              <line x1="6" y1="18" x2="6.01" y2="18"/>
-            </svg>
-          </div>
-          <span class="tag">CLOUD VPS</span>
-        </div>
-        <h3>Dedicated Cloud VPS</h3>
-        <p>Full root Linux containers for Node.js, Docker workloads, APIs, and high-traffic web applications.</p>
-        <div class="specs">
-          <span>4 vCPU</span>
-          <span>•</span>
-          <span>16 GB RAM</span>
-          <span>•</span>
-          <span>10 Gbps Port</span>
-        </div>
-      </div>
-
-      <!-- Blockchain / RPC Node -->
-      <div class="service-card" data-type="Dedicated RPC Validator Node" data-specs="8 vCPU • 2TB Enterprise NVMe">
-        <div class="card-header">
-          <div class="icon-box" style="background: rgba(168, 85, 247, 0.12); color: #a855f7;">
-            <svg class="animated-svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </div>
-          <span class="tag">INFRASTRUCTURE</span>
-        </div>
-        <h3>RPC &amp; Compute Node</h3>
-        <p>Low-latency Web3 RPC endpoints and distributed ledger indexing nodes with automated snapshot sync.</p>
-        <div class="specs">
-          <span>8 vCPU</span>
-          <span>•</span>
-          <span>2 TB NVMe</span>
-          <span>•</span>
-          <span>Low Latency</span>
-        </div>
-      </div>
+    <!-- Step 2: Sandbox Provisioning & Access Verification -->
+    <div class="section-header">
+      <span class="section-title">2. Instance Configuration &amp; Sandbox Deployment</span>
     </div>
 
-    <div class="section-title">2. Configure &amp; Launch Instance</div>
-    <div class="deploy-panel">
-      <div>
-        <div class="form-group">
-          <label for="instanceName">Instance Hostname</label>
-          <input type="text" id="instanceName" class="form-control" value="mc-survival-node-01" />
+    <div class="workspace-grid">
+      <!-- Left: Form -->
+      <div class="panel-box">
+        <h2>Provision New Instance</h2>
+        <p class="panel-sub">Enter your sandbox deployment PIN and cluster token to authorize container creation.</p>
+
+        <div class="field-row">
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="hostInput">Instance Hostname</label>
+            <input type="text" id="hostInput" class="input-ctrl" value="mc-edge-node-03" />
+          </div>
+
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="regionInput">Data Center Region</label>
+            <select id="regionInput" class="input-ctrl">
+              <option value="ap-southeast-1">Singapore (ap-southeast-1)</option>
+              <option value="us-west-1">Oregon (us-west-1)</option>
+              <option value="eu-central-1">Frankfurt (eu-central-1)</option>
+            </select>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="regionSelect">Data Center Region</label>
-          <select id="regionSelect" class="form-control">
-            <option value="ap-southeast-1">Asia Pacific (Singapore)</option>
-            <option value="us-west-1">US West (Oregon)</option>
-            <option value="eu-central-1">Europe (Frankfurt)</option>
-          </select>
+        <div class="field-group">
+          <label>
+            <span>6-Digit Sandbox PIN</span>
+            <span class="hint-tag">Demo PIN: 123456</span>
+          </label>
+          <div class="pin-container" id="pinRow">
+            <input type="text" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 1" />
+            <input type="text" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 2" />
+            <input type="text" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 3" />
+            <input type="text" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 4" />
+            <input type="text" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 5" />
+            <input type="text" inputmode="numeric" maxlength="1" class="pin-digit" aria-label="PIN digit 6" />
+          </div>
         </div>
 
-        <button type="button" class="btn-deploy" id="deployBtn">
+        <div class="field-group">
+          <label for="tokenInput">
+            <span>Cluster Provisioning Token</span>
+            <span class="hint-tag">Demo Token: SANDBOX-NODE-2026</span>
+          </label>
+          <input type="text" id="tokenInput" class="input-ctrl" placeholder="Enter cluster token (e.g. SANDBOX-NODE-2026)" />
+        </div>
+
+        <button type="button" class="btn-primary" id="provisionBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="5 3 19 12 5 21 5 3"/>
           </svg>
-          <span>Launch Server Instance</span>
+          <span>Authorize &amp; Deploy Instance</span>
         </button>
       </div>
 
-      <div>
-        <div class="console-box" id="consoleOutput">
-          <div id="logLines">
-            <div class="console-line"><span class="text-blue">[system]</span> LinkeryHost orchestrator ready.</div>
-            <div class="console-line"><span class="text-blue">[selected]</span> Minecraft Java/Bedrock Server (8GB DDR5)</div>
-            <div class="console-line">Waiting for deployment trigger...</div>
+      <!-- Right: Live Terminal & Animated Status -->
+      <div class="terminal-card">
+        <div>
+          <div class="terminal-header">
+            <div class="window-dots">
+              <span style="background:#ef4444;"></span>
+              <span style="background:#f59e0b;"></span>
+              <span style="background:#10b981;"></span>
+            </div>
+            <span style="font-size:11px; color:#64748b; font-family:monospace;">linkery-orchestrator.sh</span>
           </div>
 
-          <div class="success-banner" id="successBanner">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline class="check-path" points="9 12 11 14 15 10"/>
-            </svg>
-            <div>
-              <strong>Instance Online!</strong> Simulated node provisioned successfully.
-            </div>
+          <div class="terminal-logs" id="terminalLogs">
+            <div class="log-entry"><span class="c-blue">[ready]</span> LinkeryHost Daemon v4.2 initialized.</div>
+            <div class="log-entry"><span class="c-blue">[stack]</span> Selected: Minecraft PaperMC 1.21 (8GB DDR5 • Ryzen 9)</div>
+            <div class="log-entry">Awaiting sandbox PIN and cluster token...</div>
+          </div>
+        </div>
+
+        <!-- Animated SVG Checkmark Banner -->
+        <div class="verified-toast" id="verifiedToast">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+            <circle class="check-circle-anim" cx="12" cy="12" r="10" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+            <polyline class="check-tick-anim" points="8 12.5 11 15.5 16.5 9.5" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <h4>Deployment Authorized &amp; Online</h4>
+            <p id="verifiedSubtext">Container provisioned in sandbox cluster.</p>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Step 3: Active Running Nodes Table -->
+    <div class="section-header">
+      <span class="section-title">3. Active Cluster Instances</span>
+    </div>
+
+    <div class="nodes-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hostname</th>
+            <th>Environment Stack</th>
+            <th>Region</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="nodesTableBody">
+          <tr>
+            <td><strong>mc-survival-01</strong></td>
+            <td>Minecraft PaperMC 1.21</td>
+            <td>ap-southeast-1</td>
+            <td><span class="badge-running">● Running</span></td>
+          </tr>
+          <tr>
+            <td><strong>eth-rpc-indexer</strong></td>
+            <td>Blockchain Validator &amp; RPC Node</td>
+            <td>us-west-1</td>
+            <td><span class="badge-running">● Running</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </main>
 
   <footer>
-    LinkeryHost UI Dashboard • Interactive Frontend Simulation for Educational &amp; Portfolio Use
+    LinkeryHost Cloud &amp; Game Infrastructure UI • Interactive Frontend Prototype
   </footer>
 
   <script>
-    const cards = document.querySelectorAll('.service-card');
-    const logLines = document.getElementById('logLines');
-    const deployBtn = document.getElementById('deployBtn');
-    const successBanner = document.getElementById('successBanner');
-    const instanceNameInput = document.getElementById('instanceName');
-    const regionSelect = document.getElementById('regionSelect');
+    const envCards = document.querySelectorAll('.env-card');
+    const pinDigits = document.querySelectorAll('.pin-digit');
+    const pinRow = document.getElementById('pinRow');
+    const tokenInput = document.getElementById('tokenInput');
+    const hostInput = document.getElementById('hostInput');
+    const regionInput = document.getElementById('regionInput');
+    const provisionBtn = document.getElementById('provisionBtn');
+    const terminalLogs = document.getElementById('terminalLogs');
+    const verifiedToast = document.getElementById('verifiedToast');
+    const verifiedSubtext = document.getElementById('verifiedSubtext');
+    const nodesTableBody = document.getElementById('nodesTableBody');
+    const activeNodeCount = document.getElementById('activeNodeCount');
+    const vcpuCount = document.getElementById('vcpuCount');
 
-    let selectedType = 'Minecraft Java/Bedrock Server';
-    let selectedSpecs = '8GB DDR5 • Ryzen 9 7950X';
+    let currentStack = 'Minecraft PaperMC 1.21';
+    let currentCores = 4;
+    let totalNodes = 2;
+    let totalCores = 12;
 
-    // Handle optional URL query parameter ?user=Name
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('user')) {
-      document.getElementById('userNameDisplay').textContent = params.get('user');
+    // Optional query parameter ?user=Name
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('user')) {
+      document.getElementById('workspaceUser').textContent = urlParams.get('user');
     }
 
-    cards.forEach(card => {
+    // Hosting card selection
+    envCards.forEach(card => {
       card.addEventListener('click', () => {
-        cards.forEach(c => c.classList.remove('active'));
-        card.classList.add('active');
-        selectedType = card.dataset.type;
-        selectedSpecs = card.dataset.specs;
-        successBanner.style.display = 'none';
-        logLines.innerHTML = `
-          <div class="console-line"><span class="text-blue">[system]</span> Template switched.</div>
-          <div class="console-line"><span class="text-blue">[selected]</span> ${selectedType} (${selectedSpecs})</div>
-          <div class="console-line">Ready to provision...</div>
+        envCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        currentStack = card.dataset.stack;
+        currentCores = parseInt(card.dataset.cores, 10);
+        verifiedToast.style.display = 'none';
+
+        terminalLogs.innerHTML = `
+          <div class="log-entry"><span class="c-blue">[stack]</span> Switched architecture to <strong>${currentStack}</strong></div>
+          <div class="log-entry"><span class="c-blue">[specs]</span> Resource profile: ${card.dataset.specs}</div>
+          <div class="log-entry">Ready for authorization...</div>
         `;
       });
     });
 
-    deployBtn.addEventListener('click', () => {
-      const hostname = instanceNameInput.value.trim() || 'node-01';
-      const region = regionSelect.value;
+    // Auto-focus movement for 6-digit PIN
+    pinDigits.forEach((input, idx) => {
+      input.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        if (e.target.value && idx < pinDigits.length - 1) {
+          pinDigits[idx + 1].focus();
+        }
+      });
 
-      deployBtn.disabled = true;
-      successBanner.style.display = 'none';
-      logLines.innerHTML = `<div class="console-line"><span class="text-amber">[init]</span> Allocating container in ${region}...</div>`;
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+          pinDigits[idx - 1].focus();
+        }
+      });
+    });
+
+    // Provisioning workflow
+    provisionBtn.addEventListener('click', () => {
+      const enteredPin = Array.from(pinDigits).map(i => i.value).join('');
+      const enteredToken = tokenInput.value.trim();
+      const hostname = hostInput.value.trim() || 'custom-node-01';
+      const region = regionInput.value;
+
+      verifiedToast.style.display = 'none';
+
+      // Validate demo PIN (123456) and demo token (SANDBOX-NODE-2026)
+      if (enteredPin !== '123456') {
+        pinRow.classList.remove('shake-anim');
+        void pinRow.offsetWidth;
+        pinRow.classList.add('shake-anim');
+        terminalLogs.innerHTML = `<div class="log-entry"><span class="c-red">[error]</span> Invalid 6-digit PIN. Use demo PIN <strong>123456</strong>.</div>`;
+        return;
+      }
+
+      if (enteredToken !== 'SANDBOX-NODE-2026') {
+        terminalLogs.innerHTML = `<div class="log-entry"><span class="c-red">[error]</span> Invalid cluster token. Use demo token <strong>SANDBOX-NODE-2026</strong>.</div>`;
+        tokenInput.focus();
+        return;
+      }
+
+      provisionBtn.disabled = true;
+      terminalLogs.innerHTML = `<div class="log-entry"><span class="c-amber">[auth]</span> PIN and cluster token verified.</div>`;
 
       setTimeout(() => {
-        logLines.innerHTML += `<div class="console-line"><span class="text-blue">[image]</span> Pulling ${selectedType} runtime...</div>`;
+        terminalLogs.innerHTML += `<div class="log-entry"><span class="c-blue">[alloc]</span> Reserving compute slot in ${region}...</div>`;
       }, 450);
 
       setTimeout(() => {
-        logLines.innerHTML += `<div class="console-line"><span class="text-green">[online]</span> ${hostname}.linkeryhost.local is now active!</div>`;
-        successBanner.style.display = 'flex';
-        deployBtn.disabled = false;
-      }, 1050);
+        terminalLogs.innerHTML += `<div class="log-entry"><span class="c-blue">[boot]</span> Starting ${currentStack} container...</div>`;
+      }, 900);
+
+      setTimeout(() => {
+        terminalLogs.innerHTML += `<div class="log-entry"><span class="c-green">[online]</span> ${hostname} is live and accepting connections!</div>`;
+
+        // Update animated verification toast
+        verifiedSubtext.textContent = `${hostname} (${currentStack}) is now active in ${region}.`;
+        verifiedToast.style.display = 'flex';
+
+        // Add new row to active nodes table
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+          <td><strong>${hostname}</strong></td>
+          <td>${currentStack}</td>
+          <td>${region}</td>
+          <td><span class="badge-running">● Running</span></td>
+        `;
+        nodesTableBody.prepend(newRow);
+
+        // Update top counters
+        totalNodes += 1;
+        totalCores += currentCores;
+        activeNodeCount.textContent = `${totalNodes} Nodes`;
+        vcpuCount.textContent = `${totalCores} Cores`;
+
+        provisionBtn.disabled = false;
+      }, 1450);
     });
   </script>
 </body>
